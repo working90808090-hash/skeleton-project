@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشروع الهيكل العظمي - مدرسة الذاكرين النموذجية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #060b14;
+      --bg-card: #0c1524;
+      --bg-panel: #121f34;
+      --accent-teal: #2dd4bf;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-beige: #e8d5b7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(56, 189, 248, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.11), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(129, 140, 248, 0.11), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(232, 213, 183, 0.05), transparent 55%);
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    #screen-welcome.active,
+    #screen-students.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    #screen-main.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .welcome-card {
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(13, 23, 39, 0.96), rgba(9, 16, 28, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: 30px;
+      padding: 40px 28px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.7);
+    }
+
+    .skull-emblem {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 20px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.15);
+    }
+
+    .welcome-title {
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1.32;
+      margin-bottom: 12px;
+      background: linear-gradient(to left, #ffffff, #7dd3fc, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 26px;
+    }
+
+    .info-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 30px;
+      text-align: right;
+    }
+
+    .info-box {
+      background: linear-gradient(145deg, rgba(18, 31, 52, 0.95), rgba(11, 19, 34, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+
+    .info-box.box-school { border-top: 3px solid var(--accent-cyan); }
+    .info-box.box-teacher { border-top: 3px solid var(--accent-indigo); }
+    .info-box.box-subject { border-top: 3px solid var(--accent-teal); }
+
+    .info-box-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .info-box.box-school .info-box-label { color: #7dd3fc; }
+    .info-box.box-teacher .info-box-label { color: #c4b5fd; }
+    .info-box.box-subject .info-box-label { color: #5eead4; }
+
+    .info-box-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.45;
+    }
+
+    /* Beige Primary Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #f3e5cf, #dcc094);
+      color: #1a1208;
+      border: 1px solid rgba(243, 229, 207, 0.8);
+      padding: 14px 38px;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 26px rgba(220, 192, 148, 0.25);
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:active {
+      background: linear-gradient(135deg, #faefe0, #e6c89a);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(232, 213, 183, 0.42);
+    }
+
+    .students-container {
+      max-width: 760px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(12, 21, 36, 0.96), rgba(8, 14, 25, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 38px 26px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .students-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin: 28px 0;
+    }
+
+    .student-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(129, 140, 248, 0.16);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .student-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(232, 213, 183, 0.25), rgba(56, 189, 248, 0.2));
+      color: var(--accent-beige);
+      font-weight: 900;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .student-info { text-align: right; }
+    .student-name { font-weight: 800; font-size: 1.08rem; color: #fff; }
+    .student-role { font-size: 0.84rem; color: var(--text-muted); }
+
+    header.main-header {
+      background: rgba(10, 18, 32, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(232, 213, 183, 0.2), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(232, 213, 183, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-beige);
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: var(--bg-panel);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    .nav-pill:hover,
+    .nav-pill:active,
+    .nav-pill.active {
+      background: linear-gradient(135deg, #f3e5cf, #dcc094);
+      color: #1a1208;
+      border-color: #f3e5cf;
+    }
+
+    .main-content {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .overview-text {
+      color: #cbd5e1;
+      line-height: 1.9;
+      font-size: 1.02rem;
+      margin-bottom: 20px;
+    }
+
+    .divisions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .division-box {
+      background: var(--bg-panel);
+      border-radius: 16px;
+      padding: 18px;
+      border-right: 4px solid var(--accent-cyan);
+    }
+
+    .division-box.indigo {
+      border-right-color: var(--accent-indigo);
+    }
+
+    .division-box h4 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .division-box p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .viewer-wrapper {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: radial-gradient(circle at center, #132238 0%, #060b14 100%);
+      border-radius: 20px;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #full-skeleton-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #full-skeleton-canvas:active { cursor: grabbing; }
+
+    .viewer-hint {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(6, 11, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+
+    .viewer-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .control-btn {
+      background: rgba(12, 21, 36, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(232, 213, 183, 0.35);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    .control-btn:hover,
+    .control-btn:active {
+      background: linear-gradient(135deg, #f3e5cf, #dcc094);
+      color: #1a1208;
+      border-color: #f3e5cf;
+    }
+
+    .bones-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .bone-chip {
+      background: var(--bg-panel);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    .bone-chip:hover,
+    .bone-chip:active {
+      border-color: var(--accent-beige);
+      color: var(--accent-beige);
+    }
+
+    .bone-chip.selected {
+      background: linear-gradient(135deg, #f3e5cf, #dcc094);
+      color: #1a1208;
+      border-color: #f3e5cf;
+      font-weight: 800;
+    }
+
+    .black-inspector-box {
+      background: #000000;
+      border: 2px solid #1e293b;
+      border-radius: 22px;
+      height: 390px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #single-bone-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #single-bone-canvas:active { cursor: grabbing; }
+
+    .inspector-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(18, 18, 18, 0.88);
+      border: 1px solid rgba(232, 213, 183, 0.45);
+      color: var(--accent-beige);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .bone-details-panel {
+      margin-top: 20px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .bone-details-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .bone-title-ar {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--accent-beige);
+    }
+
+    .bone-title-en {
+      font-size: 0.92rem;
+      color: #c4b5fd;
+      font-weight: 700;
+      background: rgba(129, 140, 248, 0.15);
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    .bone-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .meta-item {
+      background: rgba(6, 11, 20, 0.65);
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .meta-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .meta-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .bone-description {
+      color: #e2e8f0;
+      line-height: 1.9;
+      font-size: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .viewer-wrapper { height: 440px; }
+      .black-inspector-box { height: 330px; }
+      .welcome-card { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: WELCOME -->
+  <section id="screen-welcome" class="screen active">
+    <div class="welcome-card">
+      <div class="bio-badge">
+        <span>🦴</span>
+        <span>مشروع تشريحي تفاعلي</span>
+      </div>
+      <div class="skull-emblem">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a8 8 0 0 0-8 8c0 3.1 1.7 5.8 4.2 7.1V20a2 2 0 0 0 2 2h3.6a2 2 0 0 0 2-2v-2.9C18.3 15.8 20 13.1 20 10a8 8 0 0 0-8-8Z"/>
+          <circle cx="9" cy="10" r="1.4"/>
+          <circle cx="15" cy="10" r="1.4"/>
+          <path d="M10 15h4"/>
+        </svg>
+      </div>
+      <h1 class="welcome-title">مشروع الهيكل العظمي</h1>
+      <p class="welcome-subtitle">
+        عرض تشريحي تفاعلي للهيكل العظمي البشري مع شرح علمي ومجسم ثلاثي الأبعاد وفحص منفصل لكل عظمة مع تفاصيلها.
+      </p>
+
+      <div class="info-boxes-grid">
+        <div class="info-box box-school">
+          <span class="info-box-label">🏫 اسم المدرسة</span>
+          <div class="info-box-value">مدرسة الذاكرين النموذجية</div>
+        </div>
+        <div class="info-box box-teacher">
+          <span class="info-box-label">👨‍🏫 اسم المدرس</span>
+          <div class="info-box-value">طه ياسين</div>
+        </div>
+        <div class="info-box box-subject">
+          <span class="info-box-label">🧬 المادة</span>
+          <div class="info-box-value">علم الأحياء</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="showScreen('screen-students')">
+        <span>التالي</span>
+        <span>←</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: STUDENTS -->
+  <section id="screen-students" class="screen">
+    <div class="students-container">
+      <div class="bio-badge">
+        <span>🎓</span>
+        <span>مدرسة الذاكرين النموذجية</span>
+      </div>
+      <h2 class="welcome-title" style="font-size: 1.95rem;">أسماء الطلاب المشاركين</h2>
+      <p style="color: var(--text-muted); margin-top: 4px;">مشروع الهيكل العظمي • مادة علم الأحياء • بإشراف الأستاذ طه ياسين</p>
+
+      <div class="students-grid">
+        <div class="student-card">
+          <div class="student-avatar">ك</div>
+          <div class="student-info">
+            <div class="student-name">كرم عمر عبد</div>
+            <div class="student-role">مدرسة الذاكرين النموذجية</div>
+          </div>
+        </div>
+
+        <div class="student-card">
+          <div class="student-avatar">ف</div>
+          <div class="student-info">
+            <div class="student-name">فادي عادل جمعة</div>
+            <div class="student-role">مدرسة الذاكرين النموذجية</div>
+          </div>
+        </div>
+
+        <div class="student-card">
+          <div class="student-avatar">ع</div>
+          <div class="student-info">
+            <div class="student-name">علي حسين احمد</div>
+            <div class="student-role">مدرسة الذاكرين النموذجية</div>
+          </div>
+        </div>
+
+        <div class="student-card">
+          <div class="student-avatar">م</div>
+          <div class="student-info">
+            <div class="student-name">مسلم ياسر حمد</div>
+            <div class="student-role">مدرسة الذاكرين النموذجية</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="nav-pill" style="padding: 13px 22px;" onclick="showScreen('screen-welcome')">رجوع</button>
+        <button type="button" class="btn-primary" onclick="openMainSite()">
+          <span>الدخول إلى الموقع</span>
+          <span>←</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: MAIN SITE -->
+  <section id="screen-main" class="screen">
+    <header class="main-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">🦴</div>
+          <div>
+            <div style="font-weight: 800; font-size: 1.02rem; color: #fff;">مشروع الهيكل العظمي</div>
+            <div style="font-size: 0.78rem; color: var(--accent-beige);">مدرسة الذاكرين النموذجية • علم الأحياء</div>
+          </div>
+        </div>
+        <div class="nav-pills">
+          <button type="button" class="nav-pill active" onclick="goSec('sec-overview', this)">الشرح العام</button>
+          <button type="button" class="nav-pill" onclick="goSec('sec-full-3d', this)">الهيكل الكامل 3D</button>
+          <button type="button" class="nav-pill" onclick="goSec('sec-inspector', this)">فحص العظمة</button>
+          <button type="button" class="nav-pill" onclick="showScreen('screen-students')">أسماء الطلاب</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section id="sec-overview" class="section-card">
+        <div class="section-header">
+          <div class="section-dot"></div>
+          <h2 class="section-title">الهيكل العظمي في جسم الإنسان</h2>
+        </div>
+        <p class="overview-text">
+          يتكوّن <strong>الهيكل العظمي</strong> في جسم الإنسان البالغ من <strong>206 عظمات</strong> تعطي الجسم شكله ودعامته، وتحمي الأعضاء الداخلية الحساسة، وتساعد على الحركة بالتعاون مع العضلات، كما تشارك في إنتاج خلايا الدم وخزن المعادن كالكالسيوم والفسفور.
+        </p>
+        <div class="divisions-grid">
+          <div class="division-box">
+            <h4>الهيكل المحوري (80 عظمة)</h4>
+            <p>يشمل الجمجمة لحماية الدماغ، والعمود الفقري لدعم الجذع وحماية الحبل الشوكي، والقفص الصدري لحماية القلب والرئتين.</p>
+          </div>
+          <div class="division-box indigo">
+            <h4>الهيكل الطرفي (126 عظمة)</h4>
+            <p>يشمل حزام الكتف والأطراف العليا، وحزام الحوض والأطراف السفلى المسؤولة عن الحركة والاتزان والمشي.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-full-3d" class="section-card">
+        <div class="section-header">
+          <div class="section-dot" style="background: var(--accent-indigo);"></div>
+          <h2 class="section-title">المجسم ثلاثي الأبعاد للهيكل العظمي</h2>
+        </div>
+        <p style="color: var(--text-muted); margin-bottom: 14px; font-size: 0.94rem;">
+          اسحب للتدوير أو قرّب، واضغط على أي عظمة في المجسم أو اخترها من الأزرار لفحصها في الشاشة السوداء بالأسفل.
+        </p>
+
+        <div class="viewer-wrapper">
+          <div class="viewer-hint">اسحب للتدوير • اضغط على عظمة لاختيارها</div>
+          <canvas id="full-skeleton-canvas"></canvas>
+          <div class="viewer-controls">
+            <button type="button" class="control-btn" onclick="zoomFull(-0.5)">+</button>
+            <button type="button" class="control-btn" onclick="zoomFull(0.5)">-</button>
+            <button type="button" class="control-btn" onclick="resetFullView()">إعادة الضبط</button>
+            <button type="button" class="control-btn" onclick="toggleFullRotate()">إيقاف/تشغيل الدوران</button>
+          </div>
+        </div>
+
+        <div class="bones-selector-bar" id="bones-chips-container"></div>
+      </section>
+
+      <section id="sec-inspector" class="section-card">
+        <div class="section-header">
+          <div class="section-dot" style="background: var(--accent-teal);"></div>
+          <h2 class="section-title">فحص العظمة المختارة وشرحها</h2>
+        </div>
+
+        <div class="black-inspector-box">
+          <div class="inspector-badge" id="inspector-badge-name">العظمة المختارة: الجمجمة</div>
+          <canvas id="single-bone-canvas"></canvas>
+          <div class="viewer-controls">
+            <button type="button" class="control-btn" onclick="zoomSingle(-0.35)">+</button>
+            <button type="button" class="control-btn" onclick="zoomSingle(0.35)">-</button>
+            <button type="button" class="control-btn" onclick="resetSingleView()">إعادة الضبط</button>
+            <button type="button" class="control-btn" onclick="toggleSingleRotate()">تدوير تلقائي</button>
+          </div>
+        </div>
+
+        <div class="bone-details-panel">
+          <div class="bone-details-header">
+            <h3 class="bone-title-ar" id="detail-name-ar">الجمجمة</h3>
+            <span class="bone-title-en" id="detail-name-en">Skull</span>
+          </div>
+
+          <div class="bone-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">القسم</span>
+              <span class="meta-value" id="detail-division">الهيكل المحوري</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">العدد</span>
+              <span class="meta-value" id="detail-count">22 عظمة</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">الوظيفة</span>
+              <span class="meta-value" id="detail-function">حماية الدماغ وأعضاء الحس</span>
+            </div>
+          </div>
+
+          <p class="bone-description" id="detail-desc"></p>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <script>
+    const BONES_DATA = {
+      skull: {
+        id: 'skull',
+        nameAr: 'الجمجمة',
+        nameEn: 'Skull',
+        division: 'الهيكل المحوري',
+        count: '22 عظمة',
+        func: 'حماية الدماغ وأعضاء الحس',
+        desc: 'تتكوّن الجمجمة من عظام القحف التي تحيط بالدماغ وتحميه، وعظام الوجه التي تشكّل محاجر العينين والأنف والفكين، ويُعد الفك السفلي العظمة الوحيدة المتحركة فيها.'
+      },
+      spine: {
+        id: 'spine',
+        nameAr: 'العمود الفقري',
+        nameEn: 'Vertebral Column',
+        division: 'الهيكل المحوري',
+        count: '33 فقرة (26 عظمة عند البالغ)',
+        func: 'دعم الجذع وحماية الحبل الشوكي',
+        desc: 'يمتد من قاعدة الجمجمة حتى الحوض بانحناءات طبيعية (عنقية، صدرية، قطنية، عجزية، وعصعصية) تفصل بينها أقراص غضروفية تمنح المرونة وتمتص الصدمات.'
+      },
+      ribcage: {
+        id: 'ribcage',
+        nameAr: 'القفص الصدري',
+        nameEn: 'Thoracic Cage',
+        division: 'الهيكل المحوري',
+        count: '25 عظمة (12 زوج أضلاع + عظم القص)',
+        func: 'حماية القلب والرئتين والمساعدة في التنفس',
+        desc: 'يتكوّن من الأضلاع المتصلة من الخلف بالفقرات الصدرية ومن الأمام بعظم القص عبر غضاريف تسمح بحركة الصدر أثناء التنفس.'
+      },
+      shoulder: {
+        id: 'shoulder',
+        nameAr: 'حزام الكتف',
+        nameEn: 'Pectoral Girdle',
+        division: 'الهيكل الطرفي',
+        count: '4 عظام (2 ترقوة + 2 لوح كتف)',
+        func: 'ربط الطرف العلوي بالهيكل المحوري',
+        desc: 'يتألّف من عظم الترقوة الأمامي ولوح الكتف الخلفي في كل جانب، ويوفر حركة واسعة للذراع في مختلف الاتجاهات.'
+      },
+      humerus: {
+        id: 'humerus',
+        nameAr: 'عظم العضد',
+        nameEn: 'Humerus',
+        division: 'الهيكل الطرفي',
+        count: 'عظمتان',
+        func: 'دعم أعلى الذراع والربط بين الكتف والمرفق',
+        desc: 'عظم طويل في أعلى الذراع يتمفصل رأسه العلوي مع لوح الكتف لتكوين مفصل الكتف، وطرفه السفلي مع عظمتي الساعد لتكوين مفصل المرفق.'
+      },
+      forearm: {
+        id: 'forearm',
+        nameAr: 'عظام الساعد واليد',
+        nameEn: 'Radius, Ulna & Hand',
+        division: 'الهيكل الطرفي',
+        count: '58 عظمة في الطرفين',
+        func: 'تدوير الساعد وحركة اليد والأصابع',
+        desc: 'يضم الساعد عظمتي الزند والكعبرة، وتليهما عظام الرسغ ومشط اليد وسلاميات الأصابع لأداء الحركة والقبض.'
+      },
+      pelvis: {
+        id: 'pelvis',
+        nameAr: 'حزام الحوض',
+        nameEn: 'Pelvic Girdle',
+        division: 'الهيكل الطرفي',
+        count: 'عظمتا الحوض (مع العجز والعصعص)',
+        func: 'نقل وزن الجذع إلى الأطراف السفلية',
+        desc: 'حلقة عظمية متينة تتحمّل وزن الجزء العلوي من الجسم وتنقله إلى الطرفين السفليين، وتحمي الأعضاء الداخلية في منطقة الحوض.'
+      },
+      femur: {
+        id: 'femur',
+        nameAr: 'عظم الفخذ',
+        nameEn: 'Femur',
+        division: 'الهيكل الطرفي',
+        count: 'عظمتان',
+        func: 'تحمل وزن الجسم أثناء الوقوف والمشي',
+        desc: 'أطول وأقوى عظمة في جسم الإنسان؛ يتمفصل رأسها في تجويف الحوض وتمتد للأسفل لتتصل بعظم الظنبوب والرضفة.'
+      },
+      leg: {
+        id: 'leg',
+        nameAr: 'عظام الساق والقدم',
+        nameEn: 'Tibia, Fibula & Foot',
+        division: 'الهيكل الطرفي',
+        count: '56 عظمة في الطرفين',
+        func: 'الارتكاز والتوازن والحركة',
+        desc: 'تتكوّن الساق من عظم الظنبوب السميك وعظم الشظية الرفيع، وتنتهي بعظام الكاحل ومشط القدم والأصابع للارتكاز والمشي.'
+      }
+    };
+
+    let selectedBoneId = 'skull';
+    let mainInitialized = false;
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(function (s) {
+        s.classList.remove('active');
+      });
+      var target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function goSec(secId, btn) {
+      document.querySelectorAll('.nav-pill').forEach(function (p) {
+        p.classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+      var el = document.getElementById(secId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openMainSite() {
+      showScreen('screen-main');
+      renderBoneChips();
+      updateBoneInfoPanel(selectedBoneId);
+      if (!mainInitialized) {
+        mainInitialized = true;
+        setTimeout(function () {
+          try {
+            if (typeof THREE !== 'undefined') {
+              initFullSkeleton3D();
+              initSingleBone3D();
+              selectBone(selectedBoneId, false);
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }, 100);
+      }
+    }
+
+    function updateBoneInfoPanel(boneId) {
+      var data = BONES_DATA[boneId];
+      if (!data) return;
+      selectedBoneId = boneId;
+      document.querySelectorAll('.bone-chip').forEach(function (chip) {
+        chip.classList.toggle('selected', chip.dataset.boneId === boneId);
+      });
+      document.getElementById('inspector-badge-name').textContent = 'العظمة المختارة: ' + data.nameAr;
+      document.getElementById('detail-name-ar').textContent = data.nameAr;
+      document.getElementById('detail-name-en').textContent = data.nameEn;
+      document.getElementById('detail-division').textContent = data.division;
+      document.getElementById('detail-count').textContent = data.count;
+      document.getElementById('detail-function').textContent = data.func;
+      document.getElementById('detail-desc').textContent = data.desc;
+    }
+
+    function renderBoneChips() {
+      var container = document.getElementById('bones-chips-container');
+      container.innerHTML = '';
+      Object.values(BONES_DATA).forEach(function (bone) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'bone-chip' + (bone.id === selectedBoneId ? ' selected' : '');
+        chip.textContent = bone.nameAr;
+        chip.dataset.boneId = bone.id;
+        chip.onclick = function () {
+          selectBone(bone.id, true);
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    function attachDragAndZoom(canvas, getTargetObj, getCamera, minZ, maxZ, onTap) {
+      var isDragging = false;
+      var prevX = 0, prevY = 0, downX = 0, downY = 0;
+
+      canvas.addEventListener('pointerdown', function (e) {
+        isDragging = true;
+        prevX = downX = e.clientX;
+        prevY = downY = e.clientY;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (!isDragging) return;
+        var dx = e.clientX - prevX;
+        var dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        var obj = getTargetObj();
+        if (obj) {
+          obj.rotation.y += dx * 0.011;
+          obj.rotation.x = Math.max(-0.95, Math.min(0.95, obj.rotation.x + dy * 0.009));
+        }
+      });
+
+      canvas.addEventListener('pointerup', function (e) {
+        if (!isDragging) return;
+        isDragging = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && typeof onTap === 'function') {
+          onTap(e);
+        }
+      });
+
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var cam = getCamera();
+        if (cam) {
+          cam.position.z = Math.max(minZ, Math.min(maxZ, cam.position.z + (e.deltaY > 0 ? 0.35 : -0.35)));
+        }
+      }, { passive: false });
+    }
+
+    function createBoneMaterial(highlight) {
+      return new THREE.MeshStandardMaterial({
+        color: highlight ? 0xe8d5b7 : 0xede2ce,
+        roughness: 0.5,
+        metalness: 0.04,
+        emissive: highlight ? 0x7c5827 : 0x120e09,
+        emissiveIntensity: highlight ? 0.35 : 0.04
+      });
+    }
+
+    function createSculptedBone(points, radiusFn, mat, boneId) {
+      var curve = new THREE.CatmullRomCurve3(points.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+      var tubularSegments = 28;
+      var radialSegments = 16;
+      var geo = new THREE.TubeGeometry(curve, tubularSegments, 1.0, radialSegments, false);
+      var pos = geo.attributes.position;
+      var v = new THREE.Vector3();
+      var center = new THREE.Vector3();
+
+      for (var i = 0; i < pos.count; i++) {
+        var ringIndex = Math.floor(i / (radialSegments + 1));
+        var t = Math.min(1, Math.max(0, ringIndex / tubularSegments));
+        curve.getPointAt(t, center);
+        v.fromBufferAttribute(pos, i).sub(center);
+        var r = typeof radiusFn === 'function' ? radiusFn(t) : radiusFn;
+        v.multiplyScalar(r);
+        v.add(center);
+        pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      geo.computeVertexNormals();
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.userData.boneId = boneId;
+      return mesh;
+    }
+
+    function buildBonePart(boneId, mat) {
+      var group = new THREE.Group();
+      group.userData.boneId = boneId;
+
+      if (boneId === 'skull') {
+        var craniumGeo = new THREE.SphereGeometry(0.42, 28, 24);
+        craniumGeo.scale(0.82, 0.98, 1.08);
+        var cranium = new THREE.Mesh(craniumGeo, mat);
+        cranium.position.set(0, 0.14, -0.04);
+        cranium.userData.boneId = boneId;
+        group.add(cranium);
+
+        var maxGeo = new THREE.SphereGeometry(0.28, 22, 18);
+        maxGeo.scale(0.92, 0.78, 0.75);
+        var maxMesh = new THREE.Mesh(maxGeo, mat);
+        maxMesh.position.set(0, -0.1, 0.21);
+        maxMesh.userData.boneId = boneId;
+        group.add(maxMesh);
+
+        var cavityMat = new THREE.MeshStandardMaterial({ color: 0x090c10, roughness: 0.95 });
+        [-0.125, 0.125].forEach(function (x) {
+          var orbit = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 14), cavityMat);
+          orbit.scale.set(1.05, 0.85, 0.45);
+          orbit.position.set(x, -0.025, 0.37);
+          group.add(orbit);
+        });
+
+        var nasal = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.11, 12), cavityMat);
+        nasal.position.set(0, -0.12, 0.4);
+        group.add(nasal);
+
+        var jaw = createSculptedBone([
+          [-0.22, -0.08, 0.09],
+          [-0.22, -0.27, 0.17],
+          [-0.16, -0.34, 0.29],
+          [0, -0.36, 0.36],
+          [0.16, -0.34, 0.29],
+          [0.22, -0.27, 0.17],
+          [0.22, -0.08, 0.09]
+        ], function (t) { return 0.036 + 0.012 * Math.sin(t * Math.PI); }, mat, boneId);
+        group.add(jaw);
+      } else if (boneId === 'spine') {
+        var count = 22;
+        for (var i = 0; i < count; i++) {
+          var t = i / (count - 1);
+          var y = 1.15 - t * 2.3;
+          var z = Math.sin(t * Math.PI * 2.2) * 0.06;
+          var r = 0.072 + t * 0.055;
+
+          var bodyGeo = new THREE.CylinderGeometry(r, r * 1.03, 0.07, 16);
+          bodyGeo.scale(1.15, 1, 0.88);
+          var body = new THREE.Mesh(bodyGeo, mat);
+          body.position.set(0, y, z);
+          body.userData.boneId = boneId;
+          group.add(body);
+
+          var spin = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.048, 0.11), mat);
+          spin.position.set(0, y - 0.012, z - r - 0.035);
+          spin.rotation.x = 0.35;
+          spin.userData.boneId = boneId;
+          group.add(spin);
+        }
+      } else if (boneId === 'ribcage') {
+        var sternum = createSculptedBone([
+          [0, 0.42, 0.31],
+          [0, 0.08, 0.35],
+          [0, -0.22, 0.3]
+        ], function (t) { return 0.048 - t * 0.014; }, mat, boneId);
+        group.add(sternum);
+
+        for (var rIdx = 0; rIdx < 10; rIdx++) {
+          var rt = rIdx / 9;
+          var ry = 0.4 - rt * 0.8;
+          var midSpread = 0.22 + Math.sin(Math.pow(rt, 0.85) * Math.PI * 0.88 + 0.22) * 0.26;
+          var depth = midSpread * 0.76;
+          var frontZ = rIdx < 7 ? 0.3 : 0.09;
+          var frontX = rIdx < 7 ? 0.045 : midSpread * 0.58;
+
+          [-1, 1].forEach(function (side) {
+            var rib = createSculptedBone([
+              [side * 0.055, ry + 0.03, -0.2],
+              [side * midSpread, ry + 0.01, -depth * 0.18],
+              [side * midSpread * 0.92, ry - 0.035, depth * 0.52],
+              [side * frontX, ry - 0.065, frontZ]
+            ], function (s) { return 0.016 + 0.005 * Math.sin(s * Math.PI); }, mat, boneId);
+            group.add(rib);
+          });
+        }
+      } else if (boneId === 'shoulder') {
+        [-1, 1].forEach(function (side) {
+          var clavicle = createSculptedBone([
+            [side * 0.06, 0.07, 0.24],
+            [side * 0.28, 0.1, 0.2],
+            [side * 0.54, 0.08, 0.02]
+          ], function (s) { return 0.022 + 0.008 * Math.abs(s - 0.5); }, mat, boneId);
+          group.add(clavicle);
+
+          var scapGeo = new THREE.ConeGeometry(0.18, 0.42, 4);
+          scapGeo.scale(1.15, 1, 0.14);
+          var scap = new THREE.Mesh(scapGeo, mat);
+          scap.position.set(side * 0.34, -0.07, -0.18);
+          scap.rotation.z = Math.PI + side * 0.16;
+          scap.rotation.y = -side * 0.24;
+          scap.userData.boneId = boneId;
+          group.add(scap);
+        });
+      } else if (boneId === 'humerus') {
+        var humerus = createSculptedBone([
+          [0, 0.54, 0],
+          [0.008, 0.18, 0.015],
+          [0, -0.22, 0.01],
+          [0, -0.54, 0]
+        ], function (t) {
+          var ends = Math.pow(Math.abs(t - 0.5) * 2, 2.4);
+          return 0.048 + ends * 0.036;
+        }, mat, boneId);
+        group.add(humerus);
+
+        var head = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 16), mat);
+        head.position.set(-0.025, 0.56, 0);
+        head.userData.boneId = boneId;
+        group.add(head);
+      } else if (boneId === 'forearm') {
+        var ulna = createSculptedBone([
+          [-0.035, 0.5, -0.01],
+          [-0.025, 0.12, 0],
+          [-0.025, -0.28, 0.01]
+        ], function (t) { return 0.044 - t * 0.022; }, mat, boneId);
+        group.add(ulna);
+
+        var radius = createSculptedBone([
+          [0.035, 0.46, 0.01],
+          [0.028, 0.12, 0.02],
+          [0.038, -0.28, 0.02]
+        ], function (t) { return 0.026 + t * 0.024; }, mat, boneId);
+        group.add(radius);
+
+        for (var f = -2; f <= 2; f++) {
+          var finger = createSculptedBone([
+            [f * 0.028, -0.31, 0.02],
+            [f * 0.038, -0.49, 0.02],
+            [f * 0.044, -0.64, 0.02]
+          ], function (s) { return 0.015 - s * 0.006; }, mat, boneId);
+          group.add(finger);
+        }
+      } else if (boneId === 'pelvis') {
+        var sacrum = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 14), mat);
+        sacrum.scale.set(1.1, 1, 0.5);
+        sacrum.rotation.x = Math.PI + 0.2;
+        sacrum.position.set(0, 0.03, -0.13);
+        sacrum.userData.boneId = boneId;
+        group.add(sacrum);
+
+        [-1, 1].forEach(function (side) {
+          var wingGeo = new THREE.SphereGeometry(0.26, 20, 16);
+          wingGeo.scale(0.84, 1.02, 0.22);
+          var wing = new THREE.Mesh(wingGeo, mat);
+          wing.position.set(side * 0.25, 0.07, 0.02);
+          wing.rotation.y = side * 0.42;
+          wing.rotation.z = -side * 0.2;
+          wing.userData.boneId = boneId;
+          group.add(wing);
+
+          var arch = createSculptedBone([
+            [side * 0.25, -0.05, 0.02],
+            [side * 0.2, -0.22, 0.13],
+            [side * 0.02, -0.3, 0.2]
+          ], function (s) { return 0.034 - s * 0.008; }, mat, boneId);
+          group.add(arch);
+        });
+      } else if (boneId === 'femur') {
+        var femur = createSculptedBone([
+          [0, 0.62, 0],
+          [0.01, 0.22, 0.025],
+          [0, -0.2, 0.02],
+          [0, -0.64, 0]
+        ], function (t) {
+          var base = 0.058;
+          var distFlare = t > 0.75 ? Math.pow((t - 0.75) * 4, 1.8) * 0.038 : 0;
+          var proxFlare = t < 0.2 ? Math.pow((0.2 - t) * 5, 1.8) * 0.024 : 0;
+          return base + distFlare + proxFlare;
+        }, mat, boneId);
+        group.add(femur);
+
+        var neck = createSculptedBone([
+          [0, 0.57, 0],
+          [-0.11, 0.67, 0],
+          [-0.19, 0.71, 0]
+        ], function (s) { return 0.048 + s * 0.015; }, mat, boneId);
+        group.add(neck);
+
+        var head = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 16), mat);
+        head.position.set(-0.2, 0.72, 0);
+        head.userData.boneId = boneId;
+        group.add(head);
+      } else if (boneId === 'leg') {
+        var tibia = createSculptedBone([
+          [-0.03, 0.62, 0.01],
+          [-0.02, 0.16, 0.02],
+          [-0.02, -0.32, 0.01],
+          [-0.02, -0.58, 0]
+        ], function (t) {
+          var ends = Math.pow(Math.abs(t - 0.5) * 2, 2.5);
+          return 0.052 + ends * 0.03;
+        }, mat, boneId);
+        group.add(tibia);
+
+        var fibula = createSculptedBone([
+          [0.072, 0.56, -0.02],
+          [0.072, 0.1, -0.02],
+          [0.072, -0.54, -0.02]
+        ], function () { return 0.022; }, mat, boneId);
+        group.add(fibula);
+
+        var foot = createSculptedBone([
+          [0, -0.6, -0.04],
+          [0, -0.65, 0.14],
+          [0, -0.67, 0.33]
+        ], function (s) { return 0.052 - s * 0.018; }, mat, boneId);
+        foot.scale.set(1.3, 0.72, 1);
+        group.add(foot);
+      }
+
+      return group;
+    }
+
+    var fullScene, fullCamera, fullRenderer, fullSkeletonGroup;
+    var fullAutoRotate = true;
+    var skeletonPartGroups = {};
+
+    function initFullSkeleton3D() {
+      var canvas = document.getElementById('full-skeleton-canvas');
+      var container = canvas.parentElement;
+      var w = Math.max(1, container.clientWidth);
+      var h = Math.max(1, container.clientHeight);
+
+      fullScene = new THREE.Scene();
+      fullCamera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+      fullCamera.position.set(0, 0.12, 6.3);
+
+      fullRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      fullRenderer.setSize(w, h);
+      fullRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      fullScene.add(new THREE.AmbientLight(0xe2e8f0, 0.72));
+      var keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+      keyLight.position.set(4, 6, 6);
+      fullScene.add(keyLight);
+
+      var fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+      fillLight.position.set(-4, 2, -4);
+      fullScene.add(fillLight);
+
+      fullSkeletonGroup = new THREE.Group();
+      var baseMat = createBoneMaterial(false);
+
+      var skull = buildBonePart('skull', baseMat.clone());
+      skull.scale.setScalar(0.64);
+      skull.position.set(0, 1.86, 0.02);
+      addPartToFull('skull', skull);
+
+      var spine = buildBonePart('spine', baseMat.clone());
+      spine.scale.set(0.62, 0.76, 0.62);
+      spine.position.set(0, 0.74, -0.11);
+      addPartToFull('spine', spine);
+
+      var ribcage = buildBonePart('ribcage', baseMat.clone());
+      ribcage.scale.setScalar(0.74);
+      ribcage.position.set(0, 1.08, 0);
+      addPartToFull('ribcage', ribcage);
+
+      var shoulder = buildBonePart('shoulder', baseMat.clone());
+      shoulder.scale.setScalar(0.74);
+      shoulder.position.set(0, 1.42, 0);
+      addPartToFull('shoulder', shoulder);
+
+      var humerusGroup = new THREE.Group();
+      [-1, 1].forEach(function (side) {
+        var hBone = buildBonePart('humerus', baseMat.clone());
+        hBone.scale.set(side * 0.64, 0.64, 0.64);
+        hBone.position.set(side * 0.52, 1.08, 0);
+        hBone.rotation.z = side * 0.07;
+        humerusGroup.add(hBone);
+      });
+      addPartToFull('humerus', humerusGroup);
+
+      var forearmGroup = new THREE.Group();
+      [-1, 1].forEach(function (side) {
+        var fBone = buildBonePart('forearm', baseMat.clone());
+        fBone.scale.set(side * 0.6, 0.6, 0.6);
+        fBone.position.set(side * 0.58, 0.45, 0.03);
+        fBone.rotation.z = side * 0.05;
+        forearmGroup.add(fBone);
+      });
+      addPartToFull('forearm', forearmGroup);
+
+      var pelvis = buildBonePart('pelvis', baseMat.clone());
+      pelvis.scale.setScalar(0.74);
+      pelvis.position.set(0, 0.16, 0);
+      addPartToFull('pelvis', pelvis);
+
+      var femurGroup = new THREE.Group();
+      [-1, 1].forEach(function (side) {
+        var fem = buildBonePart('femur', baseMat.clone());
+        fem.scale.set(side * 0.72, 0.72, 0.72);
+        fem.position.set(side * 0.24, -0.48, 0);
+        fem.rotation.z = -side * 0.065;
+        femurGroup.add(fem);
+      });
+      addPartToFull('femur', femurGroup);
+
+      var legGroup = new THREE.Group();
+      [-1, 1].forEach(function (side) {
+        var lg = buildBonePart('leg', baseMat.clone());
+        lg.scale.set(side * 0.7, 0.7, 0.7);
+        lg.position.set(side * 0.21, -1.42, 0);
+        legGroup.add(lg);
+      });
+      addPartToFull('leg', legGroup);
+
+      fullSkeletonGroup.position.y = 0.05;
+      fullScene.add(fullSkeletonGroup);
+
+      var raycaster = new THREE.Raycaster();
+      var pointer = new THREE.Vector2();
+
+      attachDragAndZoom(
+        canvas,
+        function () { return fullSkeletonGroup; },
+        function () { return fullCamera; },
+        2.6,
+        9.8,
+        function (e) {
+          var rect = canvas.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, fullCamera);
+          var hits = raycaster.intersectObjects(fullSkeletonGroup.children, true);
+          if (hits.length > 0) {
+            var obj = hits[0].object;
+            while (obj && !obj.userData.boneId) obj = obj.parent;
+            if (obj && obj.userData.boneId) selectBone(obj.userData.boneId, true);
+          }
+        }
+      );
+
+      function animateFull() {
+        requestAnimationFrame(animateFull);
+        if (fullAutoRotate && fullSkeletonGroup) {
+          fullSkeletonGroup.rotation.y += 0.0045;
+        }
+        fullRenderer.render(fullScene, fullCamera);
+      }
+      animateFull();
+    }
+
+    function addPartToFull(boneId, groupObj) {
+      skeletonPartGroups[boneId] = groupObj;
+      fullSkeletonGroup.add(groupObj);
+    }
+
+    function highlightFullSkeletonPart(boneId) {
+      if (!Object.keys(skeletonPartGroups).length) return;
+      var normalMat = createBoneMaterial(false);
+      var activeMat = createBoneMaterial(true);
+
+      Object.entries(skeletonPartGroups).forEach(function (entry) {
+        var id = entry[0], group = entry[1];
+        var isTarget = id === boneId;
+        group.traverse(function (child) {
+          if (child.isMesh && child.material) {
+            child.material = isTarget ? activeMat : normalMat;
+          }
+        });
+      });
+    }
+
+    function zoomFull(delta) {
+      if (fullCamera) fullCamera.position.z = Math.max(2.6, Math.min(9.8, fullCamera.position.z + delta));
+    }
+    function resetFullView() {
+      if (fullCamera) fullCamera.position.set(0, 0.12, 6.3);
+      if (fullSkeletonGroup) fullSkeletonGroup.rotation.set(0, 0, 0);
+    }
+    function toggleFullRotate() {
+      fullAutoRotate = !fullAutoRotate;
+    }
+
+    var singleScene, singleCamera, singleRenderer, currentSingleMesh;
+    var singleAutoRotate = true;
+
+    function initSingleBone3D() {
+      var canvas = document.getElementById('single-bone-canvas');
+      var container = canvas.parentElement;
+      var w = Math.max(1, container.clientWidth);
+      var h = Math.max(1, container.clientHeight);
+
+      singleScene = new THREE.Scene();
+      singleScene.background = new THREE.Color(0x000000);
+
+      singleCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      singleCamera.position.set(0, 0.05, 2.6);
+
+      singleRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      singleRenderer.setSize(w, h);
+      singleRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      singleScene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      var light1 = new THREE.DirectionalLight(0xffffff, 1.25);
+      light1.position.set(3, 5, 5);
+      singleScene.add(light1);
+
+      var light2 = new THREE.DirectionalLight(0xdbeafe, 0.55);
+      light2.position.set(-4, -2, -4);
+      singleScene.add(light2);
+
+      attachDragAndZoom(
+        canvas,
+        function () { return currentSingleMesh; },
+        function () { return singleCamera; },
+        1.3,
+        5.5
+      );
+
+      function animateSingle() {
+        requestAnimationFrame(animateSingle);
+        if (singleAutoRotate && currentSingleMesh) {
+          currentSingleMesh.rotation.y += 0.007;
+        }
+        singleRenderer.render(singleScene, singleCamera);
+      }
+      animateSingle();
+    }
+
+    function updateSingleBoneModel(boneId) {
+      if (!singleScene) return;
+      if (currentSingleMesh) singleScene.remove(currentSingleMesh);
+      var boneMat = createBoneMaterial(false);
+      currentSingleMesh = buildBonePart(boneId, boneMat);
+      currentSingleMesh.scale.setScalar(1.2);
+      singleScene.add(currentSingleMesh);
+      singleCamera.position.set(0, 0.05, 2.6);
+    }
+
+    function zoomSingle(delta) {
+      if (singleCamera) singleCamera.position.z = Math.max(1.3, Math.min(5.5, singleCamera.position.z + delta));
+    }
+    function resetSingleView() {
+      if (singleCamera) singleCamera.position.set(0, 0.05, 2.6);
+      if (currentSingleMesh) currentSingleMesh.rotation.set(0, 0, 0);
+    }
+    function toggleSingleRotate() {
+      singleAutoRotate = !singleAutoRotate;
+    }
+
+    function selectBone(boneId, scrollToInspector) {
+      if (!BONES_DATA[boneId]) return;
+      updateBoneInfoPanel(boneId);
+      highlightFullSkeletonPart(boneId);
+      updateSingleBoneModel(boneId);
+      if (scrollToInspector) {
+        var insp = document.getElementById('sec-inspector');
+        if (insp) insp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    window.addEventListener('resize', function () {
+      if (fullRenderer && fullCamera) {
+        var c1 = document.getElementById('full-skeleton-canvas').parentElement;
+        if (c1.clientWidth > 0 && c1.clientHeight > 0) {
+          fullCamera.aspect = c1.clientWidth / c1.clientHeight;
+          fullCamera.updateProjectionMatrix();
+          fullRenderer.setSize(c1.clientWidth, c1.clientHeight);
+        }
+      }
+      if (singleRenderer && singleCamera) {
+        var c2 = document.getElementById('single-bone-canvas').parentElement;
+        if (c2.clientWidth > 0 && c2.clientHeight > 0) {
+          singleCamera.aspect = c2.clientWidth / c2.clientHeight;
+          singleCamera.updateProjectionMatrix();
+          singleRenderer.setSize(c2.clientWidth, c2.clientHeight);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
